@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -28,7 +28,9 @@ for (const variant of ['wasm', 'legacy-wasm']) {
     copyFileSync(join(coreRepo, core.license), join(scratch, 'license.txt'));
     const archive = join(scratch, name);
     const members = [`${coreName}_libretro.js`, `${coreName}_libretro.wasm`, 'core.json', 'build.json', 'license.txt'];
-    if (threaded) members.push(`${coreName}_libretro.ww.js`);
+    // Only linked with WASM_WORKERS; pthreads start from the main script
+    const worker = `${coreName}_libretro.ww.js`;
+    if (existsSync(join(scratch, worker))) members.push(worker);
     execFileSync('7z', ['a', '-t7z', archive, ...members], { cwd: scratch, stdio: 'pipe' });
     copyFileSync(archive, join(destination, name));
     console.log(`Installed ${join(destination, name)} with core metadata`);

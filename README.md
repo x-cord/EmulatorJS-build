@@ -75,7 +75,7 @@ fork's lockfile, then `node minify/minify.js`, and stages the data assets.
 The `mame2003_plus` target builds both the single-threaded and threaded
 variants, so MAME always has a complete standard/threaded package pair.
 `mame2003_plus-thread` rebuilds only the threaded variant. Threaded cores are
-linked with `--threads` and include the `_libretro.ww.js` worker.
+linked with `--threads`; their threads start from the core's own script.
 
 Each core target:
 
